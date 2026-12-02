@@ -1,7 +1,7 @@
 // Service Worker — يجعل التطبيق يفتح بدون إنترنت.
 // الشبكة أولاً (فتظهر التحديثات تلقائياً)، والنسخة المحفوظة عند انقطاع الإنترنت.
 // رقم النسخة = رقم إصدار التطبيق (APP_VERSION في index.html). غيّره مع كل إصدار.
-const CACHE = 'arbeitszeiten-1.0';
+const CACHE = 'arbeitszeiten-1.1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -1,8 +1,33 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "minVersion": "",
-  "notes": "أول إصدار مرقّم: كتابة المرافق في التقرير (mit/ohne Mitfahrer)، رقم الإصدار، التحديث والرجوع للإصدارات السابقة",
+  "notes": "منع تقسيم اليوم بين صفحتين، جرس إعلانات، زر لاحقاً، تحديث أوضح",
+  "users": {
+    "ar": "كل يوم في تقرير PDF يبقى في صفحة واحدة، وزر «لاحقاً» للتحديث، وجرس للإعلانات.",
+    "de": "Jeder Tag im PDF bleibt auf einer Seite, Schaltfläche „Später“ beim Update und Glocke für Mitteilungen."
+  },
+  "dev": "rowPageBreak avoid، minVersion آمن، لاحقاً، جرس إعلانات (Announcements)، مفاتيح off_*، بصمة الأجهزة (Devices)",
   "history": [
-    { "version": "1.0", "date": "2026-12-02", "notes": "أول إصدار مرقّم", "old": false }
+    {
+      "version": "1.1",
+      "date": "2026-12-02",
+      "notes": "منع تقسيم اليوم بين صفحتين، إعلانات، مفاتيح إيقاف، بصمة الأجهزة",
+      "users": {
+        "ar": "منع تقسيم اليوم بين صفحتين، إعلانات، تحديث أوضح",
+        "de": "Kein Tag mehr über zwei Seiten, Mitteilungen, klareres Update"
+      },
+      "dev": "v1.1",
+      "old": false
+    },
+    {
+      "version": "1.0",
+      "date": "2026-12-02",
+      "notes": "أول إصدار مرقّم",
+      "users": {
+        "ar": "أول إصدار مرقّم",
+        "de": "Erste nummerierte Version"
+      },
+      "old": true
+    }
   ]
 }
