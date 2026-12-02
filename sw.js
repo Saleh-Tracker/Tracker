@@ -1,6 +1,7 @@
 // Service Worker — يجعل التطبيق يفتح بدون إنترنت.
 // الشبكة أولاً (فتظهر التحديثات تلقائياً)، والنسخة المحفوظة عند انقطاع الإنترنت.
-const CACHE = 'arbeitszeiten-v15';
+// رقم النسخة = رقم إصدار التطبيق (APP_VERSION في index.html). غيّره مع كل إصدار.
+const CACHE = 'arbeitszeiten-1.0';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -34,8 +35,10 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (origin !== self.location.origin) return;
+  // version.json يُقرأ من الشبكة دائماً (لمعرفة الإصدار الجديد)
+  if (new URL(req.url).pathname.endsWith('/version.json')) return;
   e.respondWith(
-    withTimeout(fetch(req), 5000)
+    withTimeout(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }), 5000)
       .then(res => {
         if (res && res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
         return res;
