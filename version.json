@@ -1,13 +1,24 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "minVersion": "",
-  "notes": "منع تقسيم اليوم بين صفحتين، جرس إعلانات، زر لاحقاً، تحديث أوضح",
+  "notes": "خطوط سوداء واضحة بين الأيام في التقرير، وبطاقة جديدة في شاشة الشهر لتصوير فواتير المصروفات وإرفاقها في نفس ملف PDF.",
   "users": {
-    "ar": "كل يوم في تقرير PDF يبقى في صفحة واحدة، وزر «لاحقاً» للتحديث، وجرس للإعلانات.",
-    "de": "Jeder Tag im PDF bleibt auf einer Seite, Schaltfläche „Später“ beim Update und Glocke für Mitteilungen."
+    "ar": "خطوط سوداء واضحة بين الأيام في التقرير، وبطاقة جديدة في شاشة الشهر لتصوير فواتير المصروفات وإرفاقها في نفس ملف PDF.",
+    "de": "Deutliche schwarze Linien zwischen den Tagen und neue Karte „Belege“ im Monat: Belege fotografieren und an dasselbe PDF anhängen."
   },
-  "dev": "rowPageBreak avoid، minVersion آمن، لاحقاً، جرس إعلانات (Announcements)، مفاتيح off_*، بصمة الأجهزة (Devices)",
+  "dev": "bodyStyles lineWidth 0.4، الفواتير في IndexedDB (rw_receipts)، pdf.js 3.11.174، مفتاح off_receipts",
   "history": [
+    {
+      "version": "1.2",
+      "date": "2026-12-25",
+      "notes": "خطوط سوداء واضحة بين الأيام في التقرير، وبطاقة جديدة في شاشة الشهر لتصوير فواتير المصروفات وإرفاقها في نفس ملف PDF.",
+      "users": {
+        "ar": "خطوط سوداء واضحة بين الأيام في التقرير، وبطاقة جديدة في شاشة الشهر لتصوير فواتير المصروفات وإرفاقها في نفس ملف PDF.",
+        "de": "Deutliche schwarze Linien zwischen den Tagen und neue Karte „Belege“ im Monat: Belege fotografieren und an dasselbe PDF anhängen."
+      },
+      "dev": "v1.2",
+      "old": false
+    },
     {
       "version": "1.1",
       "date": "2026-12-02",
@@ -17,7 +28,7 @@
         "de": "Kein Tag mehr über zwei Seiten, Mitteilungen, klareres Update"
       },
       "dev": "v1.1",
-      "old": false
+      "old": true
     },
     {
       "version": "1.0",

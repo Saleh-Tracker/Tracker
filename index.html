@@ -111,12 +111,20 @@ html[dir=rtl] .calc{text-align:right}
 .an-tip{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;margin-top:6px}
 .an-tip td{border:0;padding:2px 4px}
 details summary{cursor:pointer;font-weight:700;padding:4px 0}
+#rcList .rc{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+#rcList .rc:last-child{border-bottom:0}
+.rc-th{width:64px;height:64px;padding:0;min-height:0;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.rc-th img{width:62px;height:62px;object-fit:contain}
+.rc-b{display:flex;gap:6px;margin-top:6px}.rc-b button{flex:1;padding:4px;min-height:40px;font-size:16px}
+#rcView{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.9);overflow:auto;padding:12px;text-align:center}#rcView img{max-width:100%;margin-bottom:10px}
 @media print{
   body{padding:0;background:#fff;color:#000}
-  header,nav,main,.toast{display:none!important}
+  header,nav,main,.toast,#updBar,#annBox,#forceUpd,#rcView{display:none!important}
   #print{display:block;font-family:Arial,sans-serif;direction:ltr;font-size:11px;color:#000}
   #print table{font-size:10px}#print td,#print th{border:1px solid #000;padding:3px}
-  #print h1{font-size:16px;text-align:center;margin:8px 0}
+  #print h1{font-size:16px;text-align:center;margin:8px 0;break-after:avoid;page-break-after:avoid}
+  #print table.days td{border-top:2px solid #000;border-bottom:2px solid #000}
+  #print .beleg{break-before:page;page-break-before:always}#print .beleg img{display:block;margin:6px auto 0;max-width:100%;max-height:235mm}
   #print tr{break-inside:avoid;page-break-inside:avoid}
 }
 </style>
@@ -168,6 +176,13 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0}
       <div class="btns"><button id="outAll" data-t="outAll"></button></div>
       <div class="btns" style="margin-top:8px"><button class="sec" id="outHours" style="padding:13px 6px">Stundennachweis</button><button class="sec" id="outCalc" style="padding:13px 6px">Berechnung</button></div>
     </div>
+    <div class="card hidden" id="rcCard"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 data-t="rcTitle"></h2><span class="hint" id="rcSum"></span></div>
+      <div class="btns" style="margin-top:0"><button id="rcCamBtn" data-t="rcCam" style="padding:13px 6px"></button><button class="sec" id="rcGalBtn" data-t="rcGal" style="padding:13px 6px"></button></div>
+      <div class="btns" style="margin-top:8px"><button class="sec mini" id="rcPdfBtn" data-t="rcPdf"></button></div>
+      <input type="file" id="rcCamIn" accept="image/*" capture="environment" class="hidden"><input type="file" id="rcGalIn" accept="image/*" multiple class="hidden"><input type="file" id="rcPdfIn" accept="application/pdf,.pdf" multiple class="hidden">
+      <div id="rcList"></div>
+      <label class="chk" style="font-size:14px;color:var(--ink)"><input type="checkbox" id="rcAttach" style="min-height:0"><span data-t="rcAttach"></span></label>
+      <div class="hint" data-t="rcHint"></div></div>
     <div id="missing"></div>
     <div class="card" id="vacCard"></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 data-t="anTitle" style="margin:0"></h2><div class="seg" id="anSeg"><button data-p="month" data-t="stMonth"></button><button data-p="year" data-t="stYear"></button></div></div>
@@ -222,6 +237,7 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0}
   <button data-v="cmp"><b>⇄</b><span data-t="tabCmp"></span></button>
   <button data-v="set"><b>⚙</b><span data-t="tabSet"></span></button>
 </nav>
+<div id="rcView" class="hidden"></div>
 <div class="toast" id="toast"></div>
 <div id="print"></div>
 
@@ -243,7 +259,7 @@ rates:'أجور الوظائف (€/ساعة)',rules:'القواعد والنس�
 raise:'زيادة على أجر الساعة',surBase:'أساس حساب الإضافات €',nightPct:'إضافة الليل % (C فقط)',nightFrom:'الليل من الساعة',nightTo:'إلى الساعة',sunPct:'إضافة الأحد %',holPct:'إضافة العطلة %',
 kmRate:'سعر الكم €',kmRatePass:'سعر الكم مع عامل €',vacRate:'أجر ساعة الإجازة',vacHours:'ساعات يوم الإجازة',ausfallHours:'ساعات يوم الإلغاء',
 mealThreshold:'حد ساعات بدل الطعام',mealLow:'بدل عند الحد بالضبط €',mealHigh:'بدل فوق الحد €',fixedMonthly:'مبلغ ثابت شهري €',deductPct:'نسبة الاستقطاع % (ضريبة + تأمينات)',name:'الاسم',
-saved:'تم الحفظ',err:'خطأ: ',confirmDel:'حذف هذا الإدخال؟',local:'وضع محلي',online:'✓ متزامن',offline:'⚠ بدون اتصال — آخر نسخة',loading:'⟳ جارٍ المزامنة…',install:'تثبيت',copyLast:'مثل آخر يوم',verTitle:'الإصدار',verCur:'الإصدار الحالي',verLatest:'أحدث إصدار',verMin:'أدنى إصدار مسموح',chkUpd:'التحقق من التحديث',updAvail:'🔔 يوجد إصدار جديد {v}',updNow:'تحديث',upToDate:'لديك أحدث إصدار ✓',chkFail:'تعذّر التحقق من التحديث — تأكد من الإنترنت',oldVers:'الإصدارات السابقة',noOld:'لا توجد إصدارات سابقة بعد',openOld:'فتح',oldConfirm:'سيُفتح الإصدار {v} بنفس البيانات ونفس الشيت. يمكنك العودة للأحدث في أي وقت. متابعة؟',oldBlocked:'أقدم من الحد الأدنى المسموح',onOld:'أنت على الإصدار القديم {v}',backNew:'العودة للأحدث',fuTitle:'يجب التحديث',fuTxt:'هذا الإصدار ({c}) لم يعد مدعوماً. الحد الأدنى هو {m}. اضغط للتحديث، وبياناتك محفوظة.',whatsNew:'الجديد:',later:'لاحقاً',forDev:'للمطوّر:',bell:'الإعلانات',annNone:'لا توجد إعلانات',close:'إغلاق',pullBtn:'⬇ تحميل البيانات من الشيت',pullOk:'تم تحميل {n} إدخالاً من الشيت\nآخر يوم: {d}',pullDrop:'يوجد {n} تعديل لم يُرسل بعد إلى الشيت وسيُحذف من هذا الهاتف. متابعة التحميل؟',askPush:'يوجد {n} إدخال محفوظ على هذا الهاتف.\n\nموافق = رفعها إلى الشيت\nإلغاء = تجاهلها وتحميل بيانات الشيت فقط',entriesW:'إدخال',eAuth:'كلمة السر خاطئة (auth) — تأكد أنها نفس API_KEY في Code.gs',eNet:'تعذّر الوصول إلى الشيت — تأكد من الإنترنت ومن رابط الـ Web App (Who has access: Anyone)',eOff:'لا يوجد اتصال بالإنترنت',goLatest:'لا توجد إدخالات في هذا الشهر — آخر بيانات في',dupExact:'⚠ هذا السطر مكرر تماماً: يوجد إدخال مطابق بتاريخ {d}',dupDay:'⚠ يوجد إدخال آخر بتاريخ {d}:',dupAsk:'هل أنت متأكد أنك تريد حفظ إدخال ثانٍ لنفس اليوم؟',dupWarn:'أيام فيها أكثر من إدخال:',dupClean:'حذف المكرر المطابق',dupNone:'لا توجد سطور مطابقة تماماً — راجع هذه الأيام يدوياً',dupConfirm:'سيُحذف {n} سطر مكرر مطابق تماماً (يبقى سطر واحد لكل يوم). متابعة؟',dupDone:'حُذف {n} سطر مكرر',connOk:'متصل بـ Google Sheet',connNo:'غير متصل — افتح رابط الإعداد مرة واحدة',lastSync:'آخر مزامنة',tapsLeft:'ضغطات متبقية',unlocked:'تم فتح إعدادات الاتصال',editConn:'تعديل',confirmDisc:'الرابط فارغ — هل تريد قطع الاتصال بالشيت؟',noHours:'⚠ لم تُدخل ساعات العمل (Arbeitszeit)',statTitle:'جدول الساعات حسب الوظيفة',anTitle:'تحليل ساعات العمل',tyNorm:'عادية',tyNight:'ليلية',tySun:'أحد',tyHol:'عطلة',kTotal:'الساعات',kTop:'الوظيفة الأكثر',kNight:'نسبة الليل',kDays:'أيام العمل',anHint:'اضغط على أي وظيفة لعرض تفاصيلها',anShare:'من الإجمالي',stFunc:'الوظيفة',stMonth:'الشهر',stDays:'أيام',stPay:'الأجر',stYear:'السنة',stNone:'لا توجد ساعات عمل',stTotal:'المجموع',company:'اسم الشركة',vacYear:'الإجازات المدفوعة',vacOf:'من',vacLeft:'متبقٍ',vacUnpaid:'غير مدفوعة',vacOver:'تجاوزت الرصيد بـ',daysU:'يوم',vacDaysYear:'أيام الإجازة المدفوعة سنوياً',lgUnpaid:'غير مدفوعة',mkLink:'إنشاء رابط إعداد / QR',linkHint:'افتح هذا الرابط مرة واحدة على أي جهاز (أو امسح الرمز) فيتصل التطبيق تلقائياً. لا تنشره علناً — فيه كلمة السر.',copyLink:'نسخ الرابط',shareLink:'مشاركة',setupOk:'تم الإعداد — المزامنة تعمل تلقائياً',needUrl:'أدخل الرابط وكلمة السر أولاً',qrErr:'تعذّر إنشاء QR بدون إنترنت — انسخ الرابط بدلاً منه',outMode:'طريقة إخراج PDF',modeJs:'ملف PDF مباشر (jsPDF)',modePrint:'طباعة عادية (تدعم العربية)',outAll:'PDF — الملف كامل',arWarn:'يوجد نص عربي في بيانات هذا الشهر، وملف jsPDF لا يعرض العربية.\n\nموافق = استخدم الطباعة العادية\nإلغاء = تابع بـ jsPDF',libErr:'تعذّر تحميل مكتبة PDF — تحتاج إنترنت لأول مرة. استُخدمت الطباعة العادية.',noLast:'لا يوجد يوم سابق',monthNet:'صافي الشهر',monthHrs:'ساعات',daysW:'أيام',excel:'تصدير Excel',chartTitle:'الصافي اليومي',dayListT:'قائمة الأيام',calMiss:'ناقص',lgWork:'عمل',lgNight:'ليل',lgSun:'أحد',lgHol:'عطلة',lgVac:'إجازة',lgAus:'إلغاء',lgMiss:'بلا إدخال',vOk:'مطابق ✓',vLess:'الكشف أقل من حسابك بـ',vMore:'الكشف أعلى من حسابك بـ',vNone:'أدخل أرقام الكشف للمقارنة',vItems:'بنود مختلفة',copyMail:'نسخ رسالة للمحاسبة (ألماني)',copied:'تم النسخ — الصقها في البريد أو واتساب',noDiff:'لا توجد فروق',theme:'المظهر',iosTip:'لتثبيت التطبيق على آيفون: افتح الرابط في Safari، اضغط زر المشاركة ⬆️ ثم "إضافة إلى الشاشة الرئيسية".',q1:'إدخال واحد بانتظار الإرسال',qN:'إدخالات بانتظار الإرسال',savedOffline:'حُفظ على الهاتف وسيُرسل عند عودة الإنترنت',sent:'تم إرسال الإدخالات المعلّقة إلى الشيت',dup:'يوجد إدخال لهذا التاريخ، سيُضاف إدخال ثانٍ',
+saved:'تم الحفظ',err:'خطأ: ',confirmDel:'حذف هذا الإدخال؟',local:'وضع محلي',online:'✓ متزامن',offline:'⚠ بدون اتصال — آخر نسخة',loading:'⟳ جارٍ المزامنة…',install:'تثبيت',copyLast:'مثل آخر يوم',verTitle:'الإصدار',verCur:'الإصدار الحالي',verLatest:'أحدث إصدار',verMin:'أدنى إصدار مسموح',chkUpd:'التحقق من التحديث',updAvail:'🔔 يوجد إصدار جديد {v}',updNow:'تحديث',upToDate:'لديك أحدث إصدار ✓',chkFail:'تعذّر التحقق من التحديث — تأكد من الإنترنت',oldVers:'الإصدارات السابقة',noOld:'لا توجد إصدارات سابقة بعد',openOld:'فتح',oldConfirm:'سيُفتح الإصدار {v} بنفس البيانات ونفس الشيت. يمكنك العودة للأحدث في أي وقت. متابعة؟',oldBlocked:'أقدم من الحد الأدنى المسموح',onOld:'أنت على الإصدار القديم {v}',backNew:'العودة للأحدث',fuTitle:'يجب التحديث',fuTxt:'هذا الإصدار ({c}) لم يعد مدعوماً. الحد الأدنى هو {m}. اضغط للتحديث، وبياناتك محفوظة.',whatsNew:'الجديد:',rcTitle:'فواتير المصروفات',rcCam:'📷 تصوير',rcGal:'🖼 من الاستوديو',rcPdf:'📄 إضافة ملف PDF',rcAttach:'إرفاقها مع ملف PDF عند الإخراج',rcHint:'تُحفظ على هذا الهاتف فقط، وتُضاف في صفحات بعد التقرير (الملف كامل أو Stundennachweis).',rcNone:'لا توجد فواتير لهذا الشهر',rcNote:'وصف (اختياري): Hotel, Tanken…',rcPages:'صفحات',rcWork:'⏳ جارٍ التجهيز…',rcAdded:'أُضيفت {n}',rcBad:'تعذّر فتح: ',rcPdfPw:'الملف محمي بكلمة سر: ',rcPdfBig:'الملف أكثر من 30 صفحة: ',rcPdfNet:'إضافة ملف PDF تحتاج إنترنت أول مرة',rcDel:'حذف هذه الفاتورة من الهاتف؟',rcFull:'تعذّر الحفظ — قد تكون ذاكرة الهاتف ممتلئة',rcLoadErr:'تعذّرت قراءة الفواتير المحفوظة. متابعة الإخراج بدونها؟',rcRot:'تدوير',rcUp:'أعلى',rcDown:'أسفل',rcRemove:'حذف',later:'لاحقاً',forDev:'للمطوّر:',bell:'الإعلانات',annNone:'لا توجد إعلانات',close:'إغلاق',pullBtn:'⬇ تحميل البيانات من الشيت',pullOk:'تم تحميل {n} إدخالاً من الشيت\nآخر يوم: {d}',pullDrop:'يوجد {n} تعديل لم يُرسل بعد إلى الشيت وسيُحذف من هذا الهاتف. متابعة التحميل؟',askPush:'يوجد {n} إدخال محفوظ على هذا الهاتف.\n\nموافق = رفعها إلى الشيت\nإلغاء = تجاهلها وتحميل بيانات الشيت فقط',entriesW:'إدخال',eAuth:'كلمة السر خاطئة (auth) — تأكد أنها نفس API_KEY في Code.gs',eNet:'تعذّر الوصول إلى الشيت — تأكد من الإنترنت ومن رابط الـ Web App (Who has access: Anyone)',eOff:'لا يوجد اتصال بالإنترنت',goLatest:'لا توجد إدخالات في هذا الشهر — آخر بيانات في',dupExact:'⚠ هذا السطر مكرر تماماً: يوجد إدخال مطابق بتاريخ {d}',dupDay:'⚠ يوجد إدخال آخر بتاريخ {d}:',dupAsk:'هل أنت متأكد أنك تريد حفظ إدخال ثانٍ لنفس اليوم؟',dupWarn:'أيام فيها أكثر من إدخال:',dupClean:'حذف المكرر المطابق',dupNone:'لا توجد سطور مطابقة تماماً — راجع هذه الأيام يدوياً',dupConfirm:'سيُحذف {n} سطر مكرر مطابق تماماً (يبقى سطر واحد لكل يوم). متابعة؟',dupDone:'حُذف {n} سطر مكرر',connOk:'متصل بـ Google Sheet',connNo:'غير متصل — افتح رابط الإعداد مرة واحدة',lastSync:'آخر مزامنة',tapsLeft:'ضغطات متبقية',unlocked:'تم فتح إعدادات الاتصال',editConn:'تعديل',confirmDisc:'الرابط فارغ — هل تريد قطع الاتصال بالشيت؟',noHours:'⚠ لم تُدخل ساعات العمل (Arbeitszeit)',statTitle:'جدول الساعات حسب الوظيفة',anTitle:'تحليل ساعات العمل',tyNorm:'عادية',tyNight:'ليلية',tySun:'أحد',tyHol:'عطلة',kTotal:'الساعات',kTop:'الوظيفة الأكثر',kNight:'نسبة الليل',kDays:'أيام العمل',anHint:'اضغط على أي وظيفة لعرض تفاصيلها',anShare:'من الإجمالي',stFunc:'الوظيفة',stMonth:'الشهر',stDays:'أيام',stPay:'الأجر',stYear:'السنة',stNone:'لا توجد ساعات عمل',stTotal:'المجموع',company:'اسم الشركة',vacYear:'الإجازات المدفوعة',vacOf:'من',vacLeft:'متبقٍ',vacUnpaid:'غير مدفوعة',vacOver:'تجاوزت الرصيد بـ',daysU:'يوم',vacDaysYear:'أيام الإجازة المدفوعة سنوياً',lgUnpaid:'غير مدفوعة',mkLink:'إنشاء رابط إعداد / QR',linkHint:'افتح هذا الرابط مرة واحدة على أي جهاز (أو امسح الرمز) فيتصل التطبيق تلقائياً. لا تنشره علناً — فيه كلمة السر.',copyLink:'نسخ الرابط',shareLink:'مشاركة',setupOk:'تم الإعداد — المزامنة تعمل تلقائياً',needUrl:'أدخل الرابط وكلمة السر أولاً',qrErr:'تعذّر إنشاء QR بدون إنترنت — انسخ الرابط بدلاً منه',outMode:'طريقة إخراج PDF',modeJs:'ملف PDF مباشر (jsPDF)',modePrint:'طباعة عادية (تدعم العربية)',outAll:'PDF — الملف كامل',arWarn:'يوجد نص عربي في بيانات هذا الشهر، وملف jsPDF لا يعرض العربية.\n\nموافق = استخدم الطباعة العادية\nإلغاء = تابع بـ jsPDF',libErr:'تعذّر تحميل مكتبة PDF — تحتاج إنترنت لأول مرة. استُخدمت الطباعة العادية.',noLast:'لا يوجد يوم سابق',monthNet:'صافي الشهر',monthHrs:'ساعات',daysW:'أيام',excel:'تصدير Excel',chartTitle:'الصافي اليومي',dayListT:'قائمة الأيام',calMiss:'ناقص',lgWork:'عمل',lgNight:'ليل',lgSun:'أحد',lgHol:'عطلة',lgVac:'إجازة',lgAus:'إلغاء',lgMiss:'بلا إدخال',vOk:'مطابق ✓',vLess:'الكشف أقل من حسابك بـ',vMore:'الكشف أعلى من حسابك بـ',vNone:'أدخل أرقام الكشف للمقارنة',vItems:'بنود مختلفة',copyMail:'نسخ رسالة للمحاسبة (ألماني)',copied:'تم النسخ — الصقها في البريد أو واتساب',noDiff:'لا توجد فروق',theme:'المظهر',iosTip:'لتثبيت التطبيق على آيفون: افتح الرابط في Safari، اضغط زر المشاركة ⬆️ ثم "إضافة إلى الشاشة الرئيسية".',q1:'إدخال واحد بانتظار الإرسال',qN:'إدخالات بانتظار الإرسال',savedOffline:'حُفظ على الهاتف وسيُرسل عند عودة الإنترنت',sent:'تم إرسال الإدخالات المعلّقة إلى الشيت',dup:'يوجد إدخال لهذا التاريخ، سيُضاف إدخال ثانٍ',
 F_A:'A · حارس أمان',F_G:'G · مساعد في تشغيل السكة',F_K:'K · حارس معبر سكة',F_L:'L · حارس مساعد',F_O:'O · طالب الفصل الكهربائي',F_W:'W · فني تركيب AWS',F_C:'C · مشرف أمان',F_H:'H · عامل',F_M:'M · تأريض السكة',F_U:'U · مشغّل AWS',F_X:'X · مدقق مخططات',F_Z:'Z · فني/مشروع',F_CU:'C/U · مشرف + AWS'},
 de:{app:'Arbeitszeiten',tabDay:'Tag',tabMonth:'Monat',tabCmp:'Abgleich',tabSet:'Einstellungen',newTitle:'Neuer Eintrag',editTitle:'Eintrag bearbeiten',
 date:'Datum',type:'Art',work:'Arbeit',ausfall:'Ausfall',urlaub:'Urlaub (bezahlt)',unbezahlt:'Unbezahlter Urlaub',frei:'Frei',krank:'Krank',sickHoursT:'Krankheitsstunden',sickRate:'Stundenlohn Krankheit',sickHours:'Std. je Krankheitstag',vacSick:'krank',vacFrei:'frei',lgSick:'krank',lgFrei:'frei',travel:'Nur Fahrt',
@@ -260,7 +276,7 @@ rates:'Stundenlöhne je Funktion (€)',rules:'Regeln und Sätze',holidays:'Feie
 raise:'Lohnerhöhung je Stunde',surBase:'Basis für Zuschläge €',nightPct:'N-Zuschlag % (nur C)',nightFrom:'Nacht ab Uhr',nightTo:'bis Uhr',sunPct:'Sonntagszuschlag %',holPct:'Feiertagszuschlag %',
 kmRate:'Km-Satz €',kmRatePass:'Km-Satz mit Mitfahrer €',vacRate:'Urlaubsstundenlohn',vacHours:'Std. je Urlaubstag',ausfallHours:'Std. je Ausfalltag',
 mealThreshold:'Stundengrenze Verpflegung',mealLow:'Zuschuss genau an der Grenze €',mealHigh:'Zuschuss über der Grenze €',fixedMonthly:'Festbezug monatlich €',deductPct:'Abzüge % (Steuer + SV)',name:'Name',
-saved:'Gespeichert',err:'Fehler: ',confirmDel:'Eintrag löschen?',local:'Lokaler Modus',online:'✓ Synchron',offline:'⚠ Offline — letzte Kopie',loading:'⟳ Synchronisiere…',install:'Installieren',copyLast:'Wie letzter Tag',verTitle:'Version',verCur:'Aktuelle Version',verLatest:'Neueste Version',verMin:'Mindestversion',chkUpd:'Nach Updates suchen',updAvail:'🔔 Neue Version {v} verfügbar',updNow:'Aktualisieren',upToDate:'Neueste Version ✓',chkFail:'Update-Prüfung fehlgeschlagen — Internet prüfen',oldVers:'Frühere Versionen',noOld:'Noch keine früheren Versionen',openOld:'Öffnen',oldConfirm:'Version {v} mit denselben Daten öffnen? Rückkehr zur neuesten jederzeit möglich.',oldBlocked:'älter als Mindestversion',onOld:'Alte Version {v} aktiv',backNew:'Zur neuesten',fuTitle:'Update erforderlich',fuTxt:'Diese Version ({c}) wird nicht mehr unterstützt. Mindestversion: {m}. Ihre Daten bleiben erhalten.',whatsNew:'Neu:',later:'Später',forDev:'Entwickler:',bell:'Mitteilungen',annNone:'Keine Mitteilungen',close:'Schließen',pullBtn:'⬇ Daten aus dem Sheet laden',pullOk:'{n} Einträge aus dem Sheet geladen\nLetzter Tag: {d}',pullDrop:'{n} nicht gesendete Änderungen werden auf diesem Gerät verworfen. Fortfahren?',askPush:'{n} Einträge sind auf diesem Gerät gespeichert.\n\nOK = ins Sheet hochladen\nAbbrechen = ignorieren, nur Sheet laden',entriesW:'Einträge',eAuth:'Falsches Passwort (auth) — muss API_KEY in Code.gs entsprechen',eNet:'Sheet nicht erreichbar — Internet und Web-App-URL prüfen (Zugriff: Jeder)',eOff:'Keine Internetverbindung',goLatest:'Keine Einträge in diesem Monat — letzte Daten im',dupExact:'⚠ Doppelter Eintrag: identischer Eintrag am {d} vorhanden',dupDay:'⚠ Am {d} gibt es bereits einen Eintrag:',dupAsk:'Wirklich einen zweiten Eintrag für diesen Tag speichern?',dupWarn:'Tage mit mehreren Einträgen:',dupClean:'Identische Duplikate löschen',dupNone:'Keine identischen Duplikate — bitte manuell prüfen',dupConfirm:'{n} identische Duplikate löschen (ein Eintrag pro Tag bleibt)?',dupDone:'{n} Duplikate gelöscht',connOk:'Mit Google Sheet verbunden',connNo:'Nicht verbunden — Einrichtungslink einmal öffnen',lastSync:'Letzte Synchronisierung',tapsLeft:'Mal tippen',unlocked:'Verbindungseinstellungen entsperrt',editConn:'Bearbeiten',confirmDisc:'URL ist leer — Verbindung zum Sheet trennen?',noHours:'⚠ Arbeitszeit (h) nicht eingetragen',statTitle:'Tabelle: Stunden nach Funktion',anTitle:'Analyse der Arbeitsstunden',tyNorm:'Normal',tyNight:'Nacht',tySun:'Sonntag',tyHol:'Feiertag',kTotal:'Stunden gesamt',kTop:'Häufigste Funktion',kNight:'Nachtanteil',kDays:'Arbeitstage',anHint:'Funktion antippen für Details',anShare:'vom Gesamt',stFunc:'Funktion',stMonth:'Monat',stDays:'Tage',stPay:'Lohn',stYear:'Jahr',stNone:'Keine Arbeitsstunden',stTotal:'Summe',company:'Firma',vacYear:'Bezahlter Urlaub',vacOf:'von',vacLeft:'Rest',vacUnpaid:'unbezahlt',vacOver:'Überschritten um',daysU:'Tage',vacDaysYear:'Urlaubstage pro Jahr',lgUnpaid:'unbezahlt',mkLink:'Einrichtungslink / QR erstellen',linkHint:'Link einmal auf jedem Gerät öffnen (oder QR scannen) — die App verbindet sich automatisch. Nicht öffentlich teilen (enthält Passwort).',copyLink:'Link kopieren',shareLink:'Teilen',setupOk:'Eingerichtet — Synchronisierung läuft automatisch',needUrl:'Zuerst URL und Passwort eingeben',qrErr:'QR ohne Internet nicht möglich — Link kopieren',outMode:'PDF-Ausgabe',modeJs:'PDF-Datei direkt (jsPDF)',modePrint:'Normal drucken (mit Arabisch)',outAll:'PDF — Gesamt',arWarn:'Arabischer Text gefunden; jsPDF kann ihn nicht darstellen.\n\nOK = normal drucken\nAbbrechen = trotzdem jsPDF',libErr:'PDF-Bibliothek nicht ladbar (Internet nötig). Normaler Druck verwendet.',noLast:'Kein vorheriger Tag',monthNet:'Netto Monat',monthHrs:'Stunden',daysW:'Tage',excel:'Excel-Export',chartTitle:'Netto pro Tag',dayListT:'Tagesliste',calMiss:'fehlt',lgWork:'Arbeit',lgNight:'Nacht',lgSun:'Sonntag',lgHol:'Feiertag',lgVac:'Urlaub',lgAus:'Ausfall',lgMiss:'ohne Eintrag',vOk:'Stimmt überein ✓',vLess:'Abrechnung niedriger um',vMore:'Abrechnung höher um',vNone:'Werte der Abrechnung eingeben',vItems:'Positionen abweichend',copyMail:'Nachricht an Buchhaltung kopieren',copied:'Kopiert',noDiff:'Keine Abweichungen',theme:'Design',iosTip:'Installation auf dem iPhone: Link in Safari öffnen, Teilen ⬆️ tippen, dann "Zum Home-Bildschirm".',q1:'1 Eintrag wartet auf Upload',qN:'Einträge warten auf Upload',savedOffline:'Auf dem Handy gespeichert, wird bei Internet gesendet',sent:'Wartende Einträge wurden gesendet',dup:'Für dieses Datum gibt es schon einen Eintrag',
+saved:'Gespeichert',err:'Fehler: ',confirmDel:'Eintrag löschen?',local:'Lokaler Modus',online:'✓ Synchron',offline:'⚠ Offline — letzte Kopie',loading:'⟳ Synchronisiere…',install:'Installieren',copyLast:'Wie letzter Tag',verTitle:'Version',verCur:'Aktuelle Version',verLatest:'Neueste Version',verMin:'Mindestversion',chkUpd:'Nach Updates suchen',updAvail:'🔔 Neue Version {v} verfügbar',updNow:'Aktualisieren',upToDate:'Neueste Version ✓',chkFail:'Update-Prüfung fehlgeschlagen — Internet prüfen',oldVers:'Frühere Versionen',noOld:'Noch keine früheren Versionen',openOld:'Öffnen',oldConfirm:'Version {v} mit denselben Daten öffnen? Rückkehr zur neuesten jederzeit möglich.',oldBlocked:'älter als Mindestversion',onOld:'Alte Version {v} aktiv',backNew:'Zur neuesten',fuTitle:'Update erforderlich',fuTxt:'Diese Version ({c}) wird nicht mehr unterstützt. Mindestversion: {m}. Ihre Daten bleiben erhalten.',whatsNew:'Neu:',rcTitle:'Belege',rcCam:'📷 Fotografieren',rcGal:'🖼 Aus Galerie',rcPdf:'📄 PDF-Datei hinzufügen',rcAttach:'Belege an das PDF anhängen',rcHint:'Nur auf diesem Handy gespeichert; werden als Seiten nach dem Bericht angehängt (Gesamt oder Stundennachweis).',rcNone:'Keine Belege in diesem Monat',rcNote:'Beschreibung (optional): Hotel, Tanken…',rcPages:'Seiten',rcWork:'⏳ Wird vorbereitet…',rcAdded:'{n} hinzugefügt',rcBad:'Kann nicht geöffnet werden: ',rcPdfPw:'Datei ist passwortgeschützt: ',rcPdfBig:'Mehr als 30 Seiten: ',rcPdfNet:'PDF hinzufügen braucht beim ersten Mal Internet',rcDel:'Diesen Beleg vom Handy löschen?',rcFull:'Speichern fehlgeschlagen — evtl. ist der Speicher voll',rcLoadErr:'Gespeicherte Belege nicht lesbar. Ohne Belege fortfahren?',rcRot:'Drehen',rcUp:'Nach oben',rcDown:'Nach unten',rcRemove:'Löschen',later:'Später',forDev:'Entwickler:',bell:'Mitteilungen',annNone:'Keine Mitteilungen',close:'Schließen',pullBtn:'⬇ Daten aus dem Sheet laden',pullOk:'{n} Einträge aus dem Sheet geladen\nLetzter Tag: {d}',pullDrop:'{n} nicht gesendete Änderungen werden auf diesem Gerät verworfen. Fortfahren?',askPush:'{n} Einträge sind auf diesem Gerät gespeichert.\n\nOK = ins Sheet hochladen\nAbbrechen = ignorieren, nur Sheet laden',entriesW:'Einträge',eAuth:'Falsches Passwort (auth) — muss API_KEY in Code.gs entsprechen',eNet:'Sheet nicht erreichbar — Internet und Web-App-URL prüfen (Zugriff: Jeder)',eOff:'Keine Internetverbindung',goLatest:'Keine Einträge in diesem Monat — letzte Daten im',dupExact:'⚠ Doppelter Eintrag: identischer Eintrag am {d} vorhanden',dupDay:'⚠ Am {d} gibt es bereits einen Eintrag:',dupAsk:'Wirklich einen zweiten Eintrag für diesen Tag speichern?',dupWarn:'Tage mit mehreren Einträgen:',dupClean:'Identische Duplikate löschen',dupNone:'Keine identischen Duplikate — bitte manuell prüfen',dupConfirm:'{n} identische Duplikate löschen (ein Eintrag pro Tag bleibt)?',dupDone:'{n} Duplikate gelöscht',connOk:'Mit Google Sheet verbunden',connNo:'Nicht verbunden — Einrichtungslink einmal öffnen',lastSync:'Letzte Synchronisierung',tapsLeft:'Mal tippen',unlocked:'Verbindungseinstellungen entsperrt',editConn:'Bearbeiten',confirmDisc:'URL ist leer — Verbindung zum Sheet trennen?',noHours:'⚠ Arbeitszeit (h) nicht eingetragen',statTitle:'Tabelle: Stunden nach Funktion',anTitle:'Analyse der Arbeitsstunden',tyNorm:'Normal',tyNight:'Nacht',tySun:'Sonntag',tyHol:'Feiertag',kTotal:'Stunden gesamt',kTop:'Häufigste Funktion',kNight:'Nachtanteil',kDays:'Arbeitstage',anHint:'Funktion antippen für Details',anShare:'vom Gesamt',stFunc:'Funktion',stMonth:'Monat',stDays:'Tage',stPay:'Lohn',stYear:'Jahr',stNone:'Keine Arbeitsstunden',stTotal:'Summe',company:'Firma',vacYear:'Bezahlter Urlaub',vacOf:'von',vacLeft:'Rest',vacUnpaid:'unbezahlt',vacOver:'Überschritten um',daysU:'Tage',vacDaysYear:'Urlaubstage pro Jahr',lgUnpaid:'unbezahlt',mkLink:'Einrichtungslink / QR erstellen',linkHint:'Link einmal auf jedem Gerät öffnen (oder QR scannen) — die App verbindet sich automatisch. Nicht öffentlich teilen (enthält Passwort).',copyLink:'Link kopieren',shareLink:'Teilen',setupOk:'Eingerichtet — Synchronisierung läuft automatisch',needUrl:'Zuerst URL und Passwort eingeben',qrErr:'QR ohne Internet nicht möglich — Link kopieren',outMode:'PDF-Ausgabe',modeJs:'PDF-Datei direkt (jsPDF)',modePrint:'Normal drucken (mit Arabisch)',outAll:'PDF — Gesamt',arWarn:'Arabischer Text gefunden; jsPDF kann ihn nicht darstellen.\n\nOK = normal drucken\nAbbrechen = trotzdem jsPDF',libErr:'PDF-Bibliothek nicht ladbar (Internet nötig). Normaler Druck verwendet.',noLast:'Kein vorheriger Tag',monthNet:'Netto Monat',monthHrs:'Stunden',daysW:'Tage',excel:'Excel-Export',chartTitle:'Netto pro Tag',dayListT:'Tagesliste',calMiss:'fehlt',lgWork:'Arbeit',lgNight:'Nacht',lgSun:'Sonntag',lgHol:'Feiertag',lgVac:'Urlaub',lgAus:'Ausfall',lgMiss:'ohne Eintrag',vOk:'Stimmt überein ✓',vLess:'Abrechnung niedriger um',vMore:'Abrechnung höher um',vNone:'Werte der Abrechnung eingeben',vItems:'Positionen abweichend',copyMail:'Nachricht an Buchhaltung kopieren',copied:'Kopiert',noDiff:'Keine Abweichungen',theme:'Design',iosTip:'Installation auf dem iPhone: Link in Safari öffnen, Teilen ⬆️ tippen, dann "Zum Home-Bildschirm".',q1:'1 Eintrag wartet auf Upload',qN:'Einträge warten auf Upload',savedOffline:'Auf dem Handy gespeichert, wird bei Internet gesendet',sent:'Wartende Einträge wurden gesendet',dup:'Für dieses Datum gibt es schon einen Eintrag',
 F_A:'A · Sicherungsposten',F_G:'G · Helfer im Bahnbetrieb',F_K:'K · Bahnübergangsposten',F_L:'L · Hilfsposten',F_O:'O · Schaltantragsteller',F_W:'W · AWS-Monteur',F_C:'C · Sicherungsaufsicht',F_H:'H · Arbeiter',F_M:'M · Bahnerder',F_U:'U · AWS-Bediener',F_X:'X · Planprüfer',F_Z:'Z · Projektant/Techn.',F_CU:'C/U · Aufsicht + AWS'}
 };
 
@@ -341,7 +357,7 @@ const DEF_HOL=[['2026-01-01','Neujahr'],['2026-04-03','Karfreitag'],['2026-04-06
 
 function ls(k,v){try{if(v===undefined){const x=localStorage.getItem(k);return x?JSON.parse(x):null;}localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 /* ===== رقم الإصدار: يُرفع مع كل إصدار جديد (1.0 → 1.1 … 1.9 → 2.0، بدون 1.10) ===== */
-const APP_VERSION='1.1';
+const APP_VERSION='1.2';
 const IS_OLD=/\/old\/[^/]+\//.test(location.pathname); // نسخة قديمة مفتوحة من مجلد old
 let cfg=Object.assign({url:'',key:'',lang:'ar'},ls('rw_cfg')||{});
 // رابط الشيت الافتراضي: كل جهاز يتصل به تلقائياً بدون إعداد
@@ -584,11 +600,11 @@ function renderMonth(){
     return `<div class="day" data-id="${e.id}"><div><div class="d">${ddmm(e.date)} ${dayName(e.date)} · ${esc(e.place)} ${e.func&&!isVac(e.type)&&e.type!=='travel'?'· '+fcode(e.func):''}${tags}</div>
     <div class="s">${wT(e,'start')?e.start+'–'+e.end+' · ':''}${(e.type==='urlaub'||e.type==='krank'||e.paidHours)?hrs(effH(e,S()))+' '+t('hrs')+' · ':''}${e.km?hrs(e.km)+' km':''}</div></div>
     <div class="n" style="text-align:end"><b>${eur(c.net)}</b><div class="s">${eur(c.taxable+c.taxfree)}</div></div></div>`;}).join(''):`<div class="hint">${t('noEntries')}</div>`;
-  document.querySelectorAll('.day').forEach(el=>el.onclick=()=>{fillForm(db.entries.find(x=>x.id===el.dataset.id));show('day');});
+  document.querySelectorAll('#dayList .day').forEach(el=>el.onclick=()=>{fillForm(db.entries.find(x=>x.id===el.dataset.id));show('day');});
   // أيام بلا إدخال
   const [y,m]=mon.split('-').map(Number);const days=new Date(Date.UTC(y,m,0)).getUTCDate();const have=new Set(list.map(e=>e.date));const td=today();const miss=[];
   for(let d=1;d<=days;d++){const ds=`${mon}-${String(d).padStart(2,'0')}`;if(ds>td)break;const wd=new Date(Date.UTC(y,m-1,d)).getUTCDay();if(wd>0&&wd<6&&!have.has(ds)&&!hs.has(ds))miss.push(ddmm(ds));}
-  renderVac(mon);renderFuncStats(mon);renderAnalytics(mon);renderCal(mon,list,hs,td);renderChart(mon,list,hs);renderSum();
+  renderReceipts(mon);renderVac(mon);renderFuncStats(mon);renderAnalytics(mon);renderCal(mon,list,hs,td);renderChart(mon,list,hs);renderSum();
   const cnt={};list.forEach(e=>cnt[e.date]=(cnt[e.date]||0)+1);const dupDays=Object.keys(cnt).filter(d=>cnt[d]>1).sort();
   const dupHtml=dupDays.length?`<div class="warn" style="border-color:var(--bad);color:var(--bad)">${t('dupWarn')} ${dupDays.map(d=>ddmm(d)+' (×'+cnt[d]+')').join('، ')}<div class="btns" style="margin-top:8px"><button class="danger" id="dupCleanBtn">${t('dupClean')}</button></div></div>`:'';
   $('missing').innerHTML=dupHtml+(miss.length?`<div class="warn">${t('missing')} ${miss.join('، ')}</div>`:'');
@@ -616,21 +632,24 @@ async function addAdj(){
   try{await write('saveAdjustment',a);}catch(err){toast(t('err')+err.message);return;}
   db.adjustments.push(a);persist();['a-hours','a-amount','a-note'].forEach(i=>$(i).value='');renderMonth();toast(t('saved'));
 }
-function printMonth(part){part=part||'all';
+async function printMonth(part,rcs){part=part||'all';rcs=rcs||[];
   const mon=$('m-month').value;const {list,t:tt}=monthSummary(mon,db.entries,db.adjustments,S(),holSet());
   const L=cfg.lang;cfg.lang='de';
   const rows=list.map(e=>`<tr><td>${ddmm(e.date)}</td><td>${esc(e.place)}</td><td>${noFunc(e)?'':fcode(e.func)}</td><td>${wT(e,'start')}</td><td>${wT(e,'end')}</td><td>${wT(e,'pause')}</td><td>${(e.type==='urlaub'||e.type==='krank'||e.paidHours)?hrs(effH(e,S())):((e.type==='unbezahlt'||e.type==='frei')?'0':'')}</td><td>${esc(e.route)}${e.type==='ausfall'?' (Ausfall)':''}</td><td>${kmCell(e)}</td></tr>`).join('');
   const P=(k,v)=>`<tr><td>${k}</td><td style="text-align:right">${v}</td></tr>`;
   const head=`<div style="display:flex;justify-content:space-between"><b>${esc(S().company||'')}</b><span>Name: ${esc(S().name)} · ${mon.split('-').reverse().join('/')}</span></div>`;
   const hoursHtml=`<h1>Stundennachweis Personal</h1>
-  <table><tr><th>Datum</th><th>Arbeitsstelle</th><th>Funktion</th><th>Beginn</th><th>Ende</th><th>Pause (h)</th><th>Arbeitszeit(h)</th><th>Strecke (von-bis)</th><th>Gefahrene Km</th></tr>${rows}
+  <table class="days"><tr><th>Datum</th><th>Arbeitsstelle</th><th>Funktion</th><th>Beginn</th><th>Ende</th><th>Pause (h)</th><th>Arbeitszeit(h)</th><th>Strecke (von-bis)</th><th>Gefahrene Km</th></tr>${rows}
   <tr><td><b>Gesamt</b></td><td></td><td></td><td></td><td></td><td></td><td><b>${hrs(tt.workHours+tt.vacHours+tt.sickHours)}</b></td><td></td><td><b>${hrs(tt.km)}</b></td></tr></table>`;
   const calcHtml=`<h1 style="font-size:13px;text-align:left;margin-top:14px">Berechnung (eigene Schätzung)</h1>
   <table style="width:60%">${P('Stundenlohn / Urlaub',eur(tt.base))}${tt.adjAmt?P('Korrekturen',eur(tt.adjAmt)):''}
   ${P('N-Zuschlag ('+hrs(tt.nightH)+' h)',eur(tt.nightAmt))}${P('Sonntagszuschlag ('+hrs(tt.sunH)+' h)',eur(tt.sunAmt))}${P('Feiertagszuschlag ('+hrs(tt.holH)+' h)',eur(tt.holAmt))}
   ${P('Fahrgeld',eur(tt.kmAmt))}${P('<b>Gesamt-Brutto</b>','<b>'+eur(tt.gross)+'</b>')}${P('Abzüge ('+S().deductPct+'%)','− '+eur(tt.deduct))}${P('Verpflegungszuschuss',eur(tt.meal))}${P('<b>Auszahlung (geschätzt)</b>','<b>'+eur(tt.net)+'</b>')}</table>`;
   $('print').innerHTML=head+(part!=='calc'?hoursHtml:'')+(part!=='hours'?calcHtml:'')+`<div style="text-align:right;font-size:8px;color:#999;margin-top:10px">v${APP_VERSION}</div>`;
-  cfg.lang=L;window.print();
+  cfg.lang=L;
+  if(rcs.length){$('print').insertAdjacentHTML('beforeend',rcs.map(r=>`<div class="beleg"><b>${esc(r.title)}</b>${r.note?' — <bdi>'+esc(r.note)+'</bdi>':''}<img src="${r.d}" alt=""></div>`).join(''));
+    await Promise.all([...$('print').querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));}
+  window.print();
 }
 
 /* ---- PDF مباشر عبر jsPDF ---- */
@@ -649,11 +668,15 @@ async function exportOut(part){
   const {list}=monthSummary(mon,db.entries,db.adjustments,S(),holSet());
   let mode=off('jspdf')?'print':$('outMode').value;
   if(mode==='jspdf'&&monthHasArabic(list)&&confirm(t('arWarn')))mode='print';
-  if(mode==='print'){printMonth(part);return;}
-  try{await loadJsPDF();}catch(e){toast(t('libErr'));printMonth(part);return;}
-  makePDF(mon,part);
+  let rcs=[];
+  if(part!=='calc'&&cfg.rcAttach!==false&&!off('receipts')){
+    try{rcs=await rcPages(mon);}catch(e){if(!confirm(t('rcLoadErr')))return;}
+  }
+  if(mode==='print'){printMonth(part,rcs);return;}
+  try{await loadJsPDF();}catch(e){toast(t('libErr'));printMonth(part,rcs);return;}
+  makePDF(mon,part,rcs);
 }
-function makePDF(mon,part){
+function makePDF(mon,part,rcs){
   const {list,t:tt}=monthSummary(mon,db.entries,db.adjustments,S(),holSet());
   const L=cfg.lang;cfg.lang='de';
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -668,8 +691,8 @@ function makePDF(mon,part){
     const body=list.map(e=>[ddmm(e.date).replace(/\.$/,''),e.place||'',noFunc(e)?'':fcode(e.func),wT(e,'start'),wT(e,'end'),wT(e,'pause'),(e.type==='urlaub'||e.type==='krank'||e.paidHours)?hrs(effH(e,S())):((e.type==='unbezahlt'||e.type==='frei')?'0':''),(e.route||'')+(e.type==='ausfall'?' (Ausfall)':''),kmCell(e)]);
     doc.autoTable(Object.assign({},common,{startY:y+3,rowPageBreak:'avoid',
       head:[['Datum','Arbeitsstelle','Funktion','Beginn','Ende','Pause (h)','Arbeitszeit (h)','Strecke (von-bis)','Gefahrene Km']],
-      body,foot:[['Gesamt','','','','','',hrs(tt.workHours+tt.vacHours+tt.sickHours),'',hrs(tt.km)]],showFoot:'lastPage',
-      footStyles:{fillColor:[245,245,245],textColor:[60,60,60],fontStyle:'bold',lineWidth:{top:0.3},lineColor:BLUE},
+      body,bodyStyles:{lineWidth:{top:0.4,bottom:0.4},lineColor:[0,0,0]},foot:[['Gesamt','','','','','',hrs(tt.workHours+tt.vacHours+tt.sickHours),'',hrs(tt.km)]],showFoot:'lastPage',
+      footStyles:{fillColor:[245,245,245],textColor:[60,60,60],fontStyle:'bold',lineWidth:{top:0.4,bottom:0.4},lineColor:[0,0,0]},
       columnStyles:{0:{cellWidth:13},1:{cellWidth:23},2:{cellWidth:16},3:{cellWidth:12},4:{cellWidth:11},5:{cellWidth:12},6:{cellWidth:20},7:{cellWidth:'auto'},8:{cellWidth:17}}}));
     y=doc.lastAutoTable.finalY+10;
   }
@@ -686,9 +709,113 @@ function makePDF(mon,part){
       head:[['Position',{content:'Betrag',styles:{halign:'right'}}]],body:rows,columnStyles:{1:{halign:'right'}},
       didParseCell:d=>{if(d.section==='body'&&bold.has(d.row.raw[0]))d.cell.styles.fontStyle='bold';}}));
   }
+  (rcs||[]).forEach((r,i)=>{ // كل فاتورة في صفحة مستقلة بعد التقرير
+    doc.addPage('a4','portrait');pageDeco();
+    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(0);doc.text(r.title,14,21);
+    if(r.note){const x=16+doc.getTextWidth(r.title);
+      if(/^[\x20-\x7E\xA0-\xFF]*$/.test(r.note)){doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(doc.splitTextToSize(r.note,194-x)[0],x+2,21);}
+      else{const m=noteImg(r.note);const h=5.5,w=Math.min(m.w/m.h*h,194-x);doc.addImage(m.d,'PNG',x+2,16.8,w,w*m.h/m.w,'note'+i);}}
+    const k=Math.min(182/r.w,259/r.h),w=r.w*k,h=r.h*k;
+    doc.addImage(r.d,'JPEG',105-w/2,25,w,h,'beleg'+i);
+  });
   const fn={all:'Stundennachweis_Berechnung',hours:'Stundennachweis',calc:'Berechnung'}[part]+'_'+(name||'').replace(/[^\w\-]+/g,'_')+'_'+mon+'.pdf';
   cfg.lang=L;doc.save(fn.replace('__','_'));
 }
+/* ---- فواتير المصروفات: محفوظة على هذا الجهاز فقط (IndexedDB) ----
+   files: بيانات خفيفة للقائمة {id,month,ord,note,rot,n,size,thumb} — pages: الصور نفسها {id,pages:[{d,w,h}]} */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const RC_MAX=1800,RC_Q=0.75;
+let rcDbP=null,rcShown='',rcBusy=false;
+function rcDb(){
+  if(!rcDbP)rcDbP=new Promise((ok,no)=>{const r=indexedDB.open('rw_receipts',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('files',{keyPath:'id'});r.result.createObjectStore('pages',{keyPath:'id'});};
+    r.onsuccess=()=>{r.result.onclose=()=>{rcDbP=null;};ok(r.result);};r.onerror=()=>{rcDbP=null;no(r.error);};});
+  return rcDbP;
+}
+async function rcTx(mode,fn){const d=await rcDb();return new Promise((ok,no)=>{const x=d.transaction(['files','pages'],mode);const q=fn(x.objectStore('files'),x.objectStore('pages'));x.oncomplete=()=>ok(q&&q.result);x.onerror=x.onabort=()=>no(x.error);});}
+const rcList=async mon=>((await rcTx('readonly',f=>f.getAll()))||[]).filter(r=>r.month===mon).sort((a,b)=>a.ord-b.ord);
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('img'));i.src=src;});
+function toCanvas(src,w,h,max,rot){ // تصغير + خلفية بيضاء + تدوير
+  const k=Math.min(1,max/Math.max(w,h)),cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k)),sw=rot%180!==0;
+  const c=document.createElement('canvas');c.width=sw?ch:cw;c.height=sw?cw:ch;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.translate(c.width/2,c.height/2);g.rotate((rot||0)*Math.PI/180);g.drawImage(src,-cw/2,-ch/2,cw,ch);return c;
+}
+const shot=(c,q)=>({d:c.toDataURL('image/jpeg',q||RC_Q),w:c.width,h:c.height});
+function noteImg(txt){ // نص عربي كصورة لأن jsPDF لا يدعم العربية
+  const c=document.createElement('canvas');let g=c.getContext('2d');const f='40px system-ui,Tahoma,sans-serif';g.font=f;c.width=Math.ceil(g.measureText(txt).width)+8;c.height=60;
+  g=c.getContext('2d');g.font=f;g.fillStyle='#000';g.textBaseline='middle';g.textAlign='left';g.fillText(txt,4,30);return{d:c.toDataURL('image/png'),w:c.width,h:c.height};
+}
+async function loadPdfJs(){
+  if(!window.pdfjsLib)await loadScript(PDFJS+'pdf.min.js');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+}
+async function readImage(file){const u=URL.createObjectURL(file);try{const i=await loadImg(u);return[shot(toCanvas(i,i.naturalWidth,i.naturalHeight,RC_MAX,0))];}finally{URL.revokeObjectURL(u);}}
+async function readPdf(file){
+  const task=window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+  try{
+    const doc=await task.promise;
+    if(doc.numPages>30)throw new Error('big');
+    const out=[];
+    for(let n=1;n<=doc.numPages;n++){const pg=await doc.getPage(n);const b=pg.getViewport({scale:1});const vp=pg.getViewport({scale:RC_MAX/Math.max(b.width,b.height)});
+      const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:g,viewport:vp}).promise;out.push(shot(c));c.width=c.height=0;}
+    return out;
+  }finally{try{await task.destroy();}catch(e){}}
+}
+async function addReceipts(files,mon){
+  if(!files.length||rcBusy)return;
+  rcBusy=true;$('rcSum').textContent=t('rcWork');['rcCamBtn','rcGalBtn','rcPdfBtn'].forEach(b=>$(b).disabled=true);
+  let n=0;const bad=[];
+  try{
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+    const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+    if(files.some(isPdf)){try{await loadPdfJs();}catch(e){bad.push(t('rcPdfNet'));files=files.filter(f=>!isPdf(f));}}
+    let ord=(await rcList(mon)).reduce((m,r)=>Math.max(m,r.ord),0);
+    for(const f of files){
+      let pages;
+      try{pages=isPdf(f)?await readPdf(f):await readImage(f);}
+      catch(e){bad.push(t(e.name==='PasswordException'?'rcPdfPw':e.message==='big'?'rcPdfBig':'rcBad')+(f.name||''));continue;}
+      const i=await loadImg(pages[0].d);const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+      const meta={id,month:mon,ord:++ord,note:'',rot:0,n:pages.length,size:pages.reduce((a,p)=>a+Math.round(p.d.length*0.75),0),thumb:shot(toCanvas(i,pages[0].w,pages[0].h,180,0),0.7).d};
+      try{await rcTx('readwrite',(a,b)=>{a.put(meta);b.put({id,pages});});n++;}catch(e){bad.push(t('rcFull'));break;}
+    }
+  }catch(e){bad.push(t('rcFull'));}
+  finally{rcBusy=false;['rcCamBtn','rcGalBtn','rcPdfBtn'].forEach(b=>$(b).disabled=false);}
+  rcShown='';await renderReceipts($('m-month').value);
+  if(bad.length)alert(bad.join('\n'));else if(n)toast(t('rcAdded').replace('{n}',n));
+}
+async function renderReceipts(mon){
+  $('rcCard').classList.toggle('hidden',off('receipts'));$('rcAttach').checked=cfg.rcAttach!==false;
+  const key=mon+cfg.lang;if(rcBusy||rcShown===key)return;rcShown=key; // لا يُعاد الرسم مع كل مزامنة حتى لا ينقطع الكتابة في الوصف
+  let l=[];try{l=await rcList(mon);}catch(e){}
+  if(rcShown!==key)return;
+  const mb=l.reduce((a,r)=>a+r.size,0)/1048576;
+  $('rcSum').textContent=mon.split('-').reverse().join('/')+(l.length?` · ${l.length} · ${hrs(Math.max(0.1,Math.round(mb*10)/10))} MB`:'');
+  $('rcList').innerHTML=l.length?l.map((r,i)=>`<div class="rc" data-rc="${r.id}"><button class="rc-th" data-a="view" aria-label="Beleg ${i+1}"><img src="${r.thumb}" alt="" style="transform:rotate(${r.rot}deg)"></button><div style="min-width:0"><div style="font-weight:700;font-size:13px;margin-bottom:4px">Beleg ${i+1}${r.n>1?` · ${r.n} ${t('rcPages')}`:''}</div>
+    <input value="${esc(r.note)}" maxlength="60" placeholder="${esc(t('rcNote'))}" style="min-height:40px;padding:8px">
+    <div class="rc-b"><button class="sec" data-a="rot" aria-label="${t('rcRot')}">↻</button><button class="sec" data-a="up" aria-label="${t('rcUp')}" ${i?'':'disabled style="opacity:.35"'}>↑</button><button class="sec" data-a="down" aria-label="${t('rcDown')}" ${i<l.length-1?'':'disabled style="opacity:.35"'}>↓</button><button class="danger" data-a="del" aria-label="${t('rcRemove')}">✕</button></div></div></div>`).join(''):`<div class="hint" style="padding:10px 0">${t('rcNone')}</div>`;
+  $('rcList').querySelectorAll('.rc').forEach((el,i)=>{const r=l[i];
+    const save=async(...m)=>{try{await rcTx('readwrite',f=>{m.forEach(x=>f.put(x));});}catch(e){toast(t('rcFull'));}};
+    el.querySelector('input').oninput=ev=>{r.note=ev.target.value.trim();save(r);};
+    el.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+      if(a==='view'){viewReceipt(r);return;}
+      if(a==='rot'){r.rot=(r.rot+90)%360;await save(r);el.querySelector('img').style.transform=`rotate(${r.rot}deg)`;return;}
+      if(a==='del'){if(!confirm(t('rcDel')))return;try{await rcTx('readwrite',(f,p)=>{f.delete(r.id);p.delete(r.id);});}catch(e){toast(t('rcFull'));}}
+      else{const o=l[a==='up'?i-1:i+1];const x=r.ord;r.ord=o.ord;o.ord=x;await save(r,o);}
+      rcShown='';renderReceipts(mon);});
+  });
+}
+async function rcOne(r){ // صفحات فاتورة واحدة بعد تطبيق التدوير
+  const rec=await rcTx('readonly',(f,p)=>p.get(r.id));if(!rec)throw new Error('missing');
+  const out=[];for(const p of rec.pages)out.push(r.rot?shot(toCanvas(await loadImg(p.d),p.w,p.h,RC_MAX,r.rot),0.85):p);return out;
+}
+async function rcPages(mon){
+  const l=await rcList(mon);if(!l.length)return[];toast(t('rcWork'));const out=[];
+  for(let i=0;i<l.length;i++){const ps=await rcOne(l[i]);ps.forEach((p,j)=>out.push({d:p.d,w:p.w,h:p.h,note:l[i].note||'',title:'Beleg '+(i+1)+(ps.length>1?` (${j+1}/${ps.length})`:'')}));}
+  return out;
+}
+async function viewReceipt(r){try{const ps=await rcOne(r);$('rcView').innerHTML=ps.map(p=>`<img src="${p.d}" alt="">`).join('');$('rcView').classList.remove('hidden');}catch(e){toast(t('rcBad'));}}
+
 /* إحصائيات الساعات حسب الوظيفة: الشهر المختار + السنة كاملة (أيام العمل والإلغاء فقط) */
 function renderFuncStats(mon){
   const y=mon.slice(0,4);const hs=holSet();const agg={};
@@ -1015,6 +1142,8 @@ $('f-type').addEventListener('change',()=>{typeVis(true);calcPreview();});
 $('saveBtn').onclick=saveEntry;$('newBtn').onclick=()=>fillForm(null);$('delBtn').onclick=deleteEntry;
 $('m-month').onchange=renderMonth;$('c-month').onchange=renderCmp;$('adjBtn').onclick=addAdj;$('outAll').onclick=()=>exportOut('all');$('outHours').onclick=()=>exportOut('hours');$('outCalc').onclick=()=>exportOut('calc');
 $('outMode').value=cfg.outMode||'jspdf';$('outMode').onchange=()=>{cfg.outMode=$('outMode').value;ls('rw_cfg',cfg);};
+[['rcCam'],['rcGal'],['rcPdf']].forEach(([k])=>{$(k+'Btn').onclick=()=>$(k+'In').click();$(k+'In').onchange=ev=>{const fs=[...ev.target.files];ev.target.value='';addReceipts(fs,$('m-month').value);};});
+$('rcAttach').onchange=()=>{cfg.rcAttach=$('rcAttach').checked;ls('rw_cfg',cfg);};$('rcView').onclick=()=>{$('rcView').classList.add('hidden');$('rcView').innerHTML='';};
 $('slipBtn').onclick=saveSlip;document.querySelectorAll('#anSeg button').forEach(b=>b.onclick=()=>{cfg.statPeriod=b.dataset.p;ls('rw_cfg',cfg);renderAnalytics($('m-month').value);});$('mailBtn').onclick=copyMail;$('xlsBtn').onclick=exportCSV;$('copyBtn').onclick=copyLast;
 $('themeBtn').onclick=()=>{const o=['auto','light','dark'];cfg.theme=o[(o.indexOf(cfg.theme||'auto')+1)%3];ls('rw_cfg',cfg);applyTheme();};applyTheme();$('setBtn').onclick=saveSet;$('connBtn').onclick=connect;
 $('langBtn').onclick=()=>{cfg.lang=cfg.lang==='de'?'ar':'de';ls('rw_cfg',cfg);renderAll();};
